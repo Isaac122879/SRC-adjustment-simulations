@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SRC Adjustment & Calibration Simulations</title>
+    <style>
+        :root {
+            --primary: #1b4f72;
+            --accent: #2e86c1;
+            --bg: #f4f6f9;
+            --card: #ffffff;
+            --text: #2c3e50;
+            --border: #d5dbdb;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            max-width: 920px;
+            width: 100%;
+            background: var(--card);
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            padding: 30px;
+            border: 1px solid var(--border);
+        }
+        header {
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 18px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        header h1 {
+            margin: 0 0 8px 0;
+            font-size: 1.55rem;
+            color: var(--primary);
+        }
+        header p {
+            margin: 0;
+            font-size: 0.95rem;
+            color: #566573;
+            max-width: 680px;
+        }
+        .lang-tabs {
+            display: inline-flex;
+            background: #eaecee;
+            border-radius: 6px;
+            padding: 3px;
+            border: 1px solid var(--border);
+        }
+        .lang-btn {
+            background: transparent;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #566573;
+            cursor: pointer;
+        }
+        .lang-btn.active {
+            background: var(--card);
+            color: var(--primary);
+            box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+        }
+        .sim-card {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            background: #fdfefe;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .sim-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 14px rgba(0,0,0,0.07);
+            border-color: var(--accent);
+        }
+        .sim-card h3 {
+            margin: 0 0 10px 0;
+            color: var(--primary);
+            font-size: 1.15rem;
+        }
+        .sim-card p {
+            margin: 0 0 18px 0;
+            font-size: 0.9rem;
+            color: #566573;
+            line-height: 1.45;
+        }
+        .btn-open {
+            display: inline-block;
+            text-align: center;
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: background 0.2s;
+        }
+        .btn-open:hover { background: var(--accent); }
+        .btn-disabled {
+            background: #bdc3c7;
+            pointer-events: none;
+        }
+        footer {
+            margin-top: 25px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border);
+            font-size: 0.85rem;
+            color: #7f8c8d;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div>
+            <h1 id="title">Simulaciones del Sistema de Ajuste y Calibración SRC</h1>
+            <p id="subtitle">Anexo digital interactivo: modelado de señales, pulsos y etapas electrónicas para el Canal de Rango de Fuente (TRIGA Mark III).</p>
+        </div>
+        <div class="lang-tabs">
+            <button id="btnEs" class="lang-btn active" onclick="setLang('es')">Español</button>
+            <button id="btnEn" class="lang-btn" onclick="setLang('en')">English</button>
+        </div>
+    </header>
+
+    <div class="grid">
+        <div class="sim-card">
+            <div>
+                <h3 id="c1Title">1. Ciclo de Trabajo (Duty Cycle)</h3>
+                <p id="c1Desc">Análisis temporal de trenes de pulsos rectangulares, ancho de pulso (t<sub>ON</sub>), periodo (T) y voltaje promedio.</p>
+            </div>
+            <a href="./ciclo-trabajo/" class="btn-open" id="c1Btn">Abrir Simulación →</a>
+        </div>
+
+        <div class="sim-card">
+            <div>
+                <h3 id="c2Title">2. Respuesta de Preamplificador</h3>
+                <p id="c2Desc">Integración de corriente del detector y descarga exponencial de pulsos (+170 mV, tiempos de subida y caída).</p>
+            </div>
+            <a href="#" class="btn-open btn-disabled" id="c2Btn">Próximamente</a>
+        </div>
+
+        <div class="sim-card">
+            <div>
+                <h3 id="c3Title">3. Selección de Frecuencias (MUX)</h3>
+                <p id="c3Desc">Conmutación de rangos de frecuencia (10 Hz – 100 kHz) mediante multiplexor analógico 74HC4051.</p>
+            </div>
+            <a href="#" class="btn-open btn-disabled" id="c3Btn">Próximamente</a>
+        </div>
+    </div>
+
+    <footer id="footer">
+        Repositorio técnico del proyecto • Isaac122879
+    </footer>
+</div>
+
+<script>
+    const text = {
+        es: {
+            title: 'Simulaciones del Sistema de Ajuste y Calibración SRC',
+            subtitle: 'Anexo digital interactivo: modelado de señales, pulsos y etapas electrónicas para el Canal de Rango de Fuente (TRIGA Mark III).',
+            c1Title: '1. Ciclo de Trabajo (Duty Cycle)',
+            c1Desc: 'Análisis temporal de trenes de pulsos rectangulares, ancho de pulso (t<sub>ON</sub>), periodo (T) y voltaje promedio.',
+            c1Btn: 'Abrir Simulación →',
+            c2Title: '2. Respuesta de Preamplificador',
+            c2Desc: 'Integración de corriente del detector y descarga exponencial de pulsos (+170 mV, tiempos de subida y caída).',
+            c2Btn: 'Próximamente',
+            c3Title: '3. Selección de Frecuencias (MUX)',
+            c3Desc: 'Conmutación de rangos de frecuencia (10 Hz – 100 kHz) mediante multiplexor analógico 74HC4051.',
+            c3Btn: 'Próximamente',
+            footer: 'Repositorio técnico del proyecto • Isaac122879'
+        },
+        en: {
+            title: 'SRC Adjustment & Calibration System Simulations',
+            subtitle: 'Interactive digital annex: signal modeling, pulse generation, and electronic stages for the Source Range Channel (TRIGA Mark III).',
+            c1Title: '1. Duty Cycle & Pulse Timing',
+            c1Desc: 'Time-domain analysis of rectangular pulse trains, pulse width (t<sub>ON</sub>), period (T), and average voltage.',
+            c1Btn: 'Open Simulation →',
+            c2Title: '2. Preamplifier Pulse Response',
+            c2Desc: 'Detector current integration and exponential pulse decay (+170 mV, rise and fall times).',
+            c2Btn: 'Coming Soon',
+            c3Title: '3. Frequency Switching (MUX)',
+            c3Desc: 'Frequency range switching (10 Hz – 100 kHz) via 74HC4051 analog multiplexer.',
+            c3Btn: 'Coming Soon',
+            footer: 'Project Technical Repository • Isaac122879'
+        }
+    };
+
+    function setLang(lang) {
+        const t = text[lang];
+        document.getElementById('title').textContent = t.title;
+        document.getElementById('subtitle').textContent = t.subtitle;
+        document.getElementById('c1Title').textContent = t.c1Title;
+        document.getElementById('c1Desc').innerHTML = t.c1Desc;
+        document.getElementById('c1Btn').textContent = t.c1Btn;
+        document.getElementById('c2Title').textContent = t.c2Title;
+        document.getElementById('c2Desc').textContent = t.c2Desc;
+        document.getElementById('c2Btn').textContent = t.c2Btn;
+        document.getElementById('c3Title').textContent = t.c3Title;
+        document.getElementById('c3Desc').textContent = t.c3Desc;
+        document.getElementById('c3Btn').textContent = t.c3Btn;
+        document.getElementById('footer').textContent = t.footer;
+
+        document.getElementById('btnEs').classList.toggle('active', lang === 'es');
+        document.getElementById('btnEn').classList.toggle('active', lang === 'en');
+    }
+</script>
+
+</body>
+</html>
