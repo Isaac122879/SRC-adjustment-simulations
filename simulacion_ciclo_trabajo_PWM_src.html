@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulación Interactiva: Ciclo de Trabajo (Duty Cycle)</title>
+    <style>
+        :root {
+            --primary: #1b4f72;
+            --accent: #2e86c1;
+            --green: #1e8449;
+            --bg: #f4f6f9;
+            --card: #ffffff;
+            --text: #2c3e50;
+            --border: #d5dbdb;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            max-width: 980px;
+            width: 100%;
+            background: var(--card);
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            padding: 25px 30px;
+            border: 1px solid var(--border);
+        }
+        header {
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        header h1 {
+            margin: 0 0 6px 0;
+            font-size: 1.45rem;
+            color: var(--primary);
+        }
+        header p {
+            margin: 0;
+            font-size: 0.92rem;
+            color: #566573;
+        }
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .lang-tabs {
+            display: inline-flex;
+            background: #eaecee;
+            border-radius: 6px;
+            padding: 3px;
+            border: 1px solid var(--border);
+        }
+        .lang-btn {
+            background: transparent;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #566573;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .lang-btn.active {
+            background: var(--card);
+            color: var(--primary);
+            box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+        }
+        .btn-anim {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 9px 16px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.88rem;
+            transition: background 0.2s;
+        }
+        .btn-anim:hover { background: var(--accent); }
+        .btn-anim.paused { background: #7f8c8d; }
+        .formula-box {
+            background: #ebf5fb;
+            border-left: 4px solid var(--accent);
+            padding: 12px 18px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .formula {
+            font-size: 1.15rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+            margin-bottom: 20px;
+            background: #f8f9f9;
+            padding: 18px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+        .control-group {
+            display: flex;
+            flex-direction: column;
+        }
+        .control-group label {
+            font-weight: 600;
+            font-size: 0.88rem;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .control-group label span.val-text {
+            color: var(--accent);
+            font-weight: bold;
+        }
+        input[type="range"] {
+            width: 100%;
+            cursor: pointer;
+            accent-color: var(--primary);
+        }
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .metric-card {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 12px;
+            text-align: center;
+        }
+        .metric-card .title {
+            font-size: 0.78rem;
+            color: #566573;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .metric-card .value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin-top: 4px;
+        }
+        .canvas-wrapper {
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: #ffffff;
+            padding: 10px;
+        }
+        canvas {
+            width: 100%;
+            height: 360px;
+            display: block;
+        }
+        footer {
+            margin-top: 18px;
+            font-size: 0.85rem;
+            color: #7f8c8d;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div>
+            <h1 id="txtTitle">Simulación Interactiva: Ciclo de Trabajo (Duty Cycle)</h1>
+            <p id="txtSubtitle">Ventana fija de osciloscopio (3.0 ms): observe la compresión de pulsos al variar la frecuencia.</p>
+        </div>
+        <div class="header-actions">
+            <div class="lang-tabs" role="tablist" aria-label="Selector de idioma">
+                <button id="btnEs" class="lang-btn active" onclick="setLanguage('es')">Español</button>
+                <button id="btnEn" class="lang-btn" onclick="setLanguage('en')">English</button>
+            </div>
+            <button id="toggleAnim" class="btn-anim">⏸ Pausar Señal</button>
+        </div>
+    </header>
+
+    <div class="formula-box">
+        <div class="formula">D = (t<sub>ON</sub> / T) × 100</div>
+        <div id="txtFormulaDesc" style="font-size: 0.9rem; color: #34495e;">
+            Donde <strong>T = 1 / f</strong> y <strong>V<sub>prom</sub> = V<sub>max</sub> × (D / 100)</strong>
+        </div>
+    </div>
+
+    <div class="controls">
+        <div class="control-group">
+            <label><span id="lblD">Ciclo de trabajo (D):</span> <span id="valD" class="val-text">25 %</span></label>
+            <input type="range" id="sliderD" min="0" max="100" step="1" value="25">
+        </div>
+        <div class="control-group">
+            <label><span id="lblF">Frecuencia (f):</span> <span id="valF" class="val-text">1000 Hz</span></label>
+            <input type="range" id="sliderF" min="300" max="10000" step="100" value="1000">
+        </div>
+        <div class="control-group">
+            <label><span id="lblV">Amplitud máxima (V<sub>max</sub>):</span> <span id="valV" class="val-text">5.0 V</span></label>
+            <input type="range" id="sliderV" min="1" max="24" step="0.5" value="5">
+        </div>
+        <div class="control-group">
+            <label><span id="lblWin">Base de tiempo (Ventana):</span> <span id="valWin" class="val-text">3.0 ms</span></label>
+            <input type="range" id="sliderWin" min="1" max="10" step="0.5" value="3">
+        </div>
+    </div>
+
+    <div class="metrics">
+        <div class="metric-card">
+            <div class="title" id="metTitleT">Periodo Total (T)</div>
+            <div class="value" id="metT">1.000 ms</div>
+        </div>
+        <div class="metric-card">
+            <div class="title" id="metTitleTon">Tiempo en Alto (t<sub>ON</sub>)</div>
+            <div class="value" id="metTon" style="color: #1e8449;">0.250 ms</div>
+        </div>
+        <div class="metric-card">
+            <div class="title" id="metTitleToff">Tiempo en Bajo (t<sub>OFF</sub>)</div>
+            <div class="value" id="metToff" style="color: #c0392b;">0.750 ms</div>
+        </div>
+        <div class="metric-card">
+            <div class="title" id="metTitleVprom">Voltaje Promedio (V<sub>prom</sub>)</div>
+            <div class="value" id="metVprom" style="color: #2e86c1;">1.25 V</div>
+        </div>
+    </div>
+
+    <div class="canvas-wrapper">
+        <canvas id="waveCanvas"></canvas>
+    </div>
+
+    <footer id="txtFooter">
+        Anexo interactivo de documentación técnica • Ejecución directa en navegador web
+    </footer>
+</div>
+
+<script>
+    const translations = {
+        es: {
+            pageTitle: 'Simulación Interactiva: Ciclo de Trabajo (Duty Cycle)',
+            title: 'Simulación Interactiva: Ciclo de Trabajo (Duty Cycle)',
+            subtitle: 'Ventana fija de osciloscopio: observe la compresión de pulsos al variar la frecuencia.',
+            pauseBtn: '⏸ Pausar Señal',
+            resumeBtn: '▶ Reanudar Señal',
+            formulaDesc: 'Donde <strong>T = 1 / f</strong> y <strong>V<sub>prom</sub> = V<sub>max</sub> × (D / 100)</strong>',
+            lblD: 'Ciclo de trabajo (D):',
+            lblF: 'Frecuencia (f):',
+            lblV: 'Amplitud máxima (V<sub>max</sub>):',
+            lblWin: 'Base de tiempo (Ventana):',
+            metT: 'Periodo Total (T)',
+            metTon: 'Tiempo en Alto (t<sub>ON</sub>)',
+            metToff: 'Tiempo en Bajo (t<sub>OFF</sub>)',
+            metVprom: 'Voltaje Promedio (V<sub>prom</sub>)',
+            vAvgCanvas: 'Vprom = ',
+            timeAxis: 'Tiempo (t) →',
+            footer: 'Anexo interactivo de documentación técnica • Ejecución directa en navegador web'
+        },
+        en: {
+            pageTitle: 'Interactive Simulation: Duty Cycle',
+            title: 'Interactive Simulation: Duty Cycle',
+            subtitle: 'Fixed oscilloscope time window: observe pulse compression as frequency changes.',
+            pauseBtn: '⏸ Pause Signal',
+            resumeBtn: '▶ Resume Signal',
+            formulaDesc: 'Where <strong>T = 1 / f</strong> and <strong>V<sub>avg</sub> = V<sub>max</sub> × (D / 100)</strong>',
+            lblD: 'Duty Cycle (D):',
+            lblF: 'Frequency (f):',
+            lblV: 'Peak Amplitude (V<sub>max</sub>):',
+            lblWin: 'Time Base (Window):',
+            metT: 'Total Period (T)',
+            metTon: 'High Time (t<sub>ON</sub>)',
+            metToff: 'Low Time (t<sub>OFF</sub>)',
+            metVprom: 'Average Voltage (V<sub>avg</sub>)',
+            vAvgCanvas: 'Vavg = ',
+            timeAxis: 'Time (t) →',
+            footer: 'Interactive technical documentation annex • Runs directly in web browser'
+        }
+    };
+
+    let currentLang = 'es';
+    let isAnimating = true;
+    let phaseOffset = 0;
+    let lastTime = performance.now();
+
+    const sliderD = document.getElementById('sliderD');
+    const sliderF = document.getElementById('sliderF');
+    const sliderV = document.getElementById('sliderV');
+    const sliderWin = document.getElementById('sliderWin');
+    const btnAnim = document.getElementById('toggleAnim');
+
+    const valD = document.getElementById('valD');
+    const valF = document.getElementById('valF');
+    const valV = document.getElementById('valV');
+    const valWin = document.getElementById('valWin');
+
+    const metT = document.getElementById('metT');
+    const metTon = document.getElementById('metTon');
+    const metToff = document.getElementById('metToff');
+    const metVprom = document.getElementById('metVprom');
+
+    const canvas = document.getElementById('waveCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function setLanguage(lang) {
+        currentLang = lang;
+        document.documentElement.lang = lang;
+        const t = translations[lang];
+
+        document.title = t.pageTitle;
+        document.getElementById('txtTitle').textContent = t.title;
+        document.getElementById('txtSubtitle').textContent = t.subtitle;
+        document.getElementById('txtFormulaDesc').innerHTML = t.formulaDesc;
+        document.getElementById('lblD').innerHTML = t.lblD;
+        document.getElementById('lblF').innerHTML = t.lblF;
+        document.getElementById('lblV').innerHTML = t.lblV;
+        document.getElementById('lblWin').innerHTML = t.lblWin;
+        document.getElementById('metTitleT').innerHTML = t.metT;
+        document.getElementById('metTitleTon').innerHTML = t.metTon;
+        document.getElementById('metTitleToff').innerHTML = t.metToff;
+        document.getElementById('metTitleVprom').innerHTML = t.metVprom;
+        document.getElementById('txtFooter').textContent = t.footer;
+
+        btnAnim.textContent = isAnimating ? t.pauseBtn : t.resumeBtn;
+
+        document.getElementById('btnEs').classList.toggle('active', lang === 'es');
+        document.getElementById('btnEn').classList.toggle('active', lang === 'en');
+
+        if (!isAnimating) draw();
+    }
+
+    btnAnim.addEventListener('click', () => {
+        isAnimating = !isAnimating;
+        const t = translations[currentLang];
+        if (isAnimating) {
+            btnAnim.textContent = t.pauseBtn;
+            btnAnim.classList.remove('paused');
+            lastTime = performance.now();
+            requestAnimationFrame(animate);
+        } else {
+            btnAnim.textContent = t.resumeBtn;
+            btnAnim.classList.add('paused');
+        }
+    });
+
+    function formatTime(seconds) {
+        if (seconds >= 1) return seconds.toFixed(3) + ' s';
+        if (seconds >= 1e-3) return (seconds * 1e3).toFixed(3) + ' ms';
+        return (seconds * 1e6).toFixed(1) + ' µs';
+    }
+
+    function animate(now) {
+        if (!isAnimating) return;
+        const dt = (now - lastTime) / 1000;
+        lastTime = now;
+        
+        const f = parseFloat(sliderF.value);
+        const speedFactor = 0.25 + (f / 5000) * 0.6;
+        phaseOffset += dt * speedFactor;
+        
+        draw();
+        requestAnimationFrame(animate);
+    }
+
+    function draw() {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        ctx.scale(dpr, dpr);
+
+        const W = rect.width;
+        const H = rect.height;
+        const t = translations[currentLang];
+
+        const D = parseFloat(sliderD.value);
+        const f = parseFloat(sliderF.value);
+        const Vmax = parseFloat(sliderV.value);
+        const windowMs = parseFloat(sliderWin.value);
+        const windowSec = windowMs * 1e-3;
+
+        const T = 1 / f;
+        const ton = T * (D / 100);
+        const toff = T - ton;
+        const Vprom = Vmax * (D / 100);
+
+        valD.textContent = D + ' %';
+        valF.textContent = f + ' Hz';
+        valV.textContent = Vmax.toFixed(1) + ' V';
+        valWin.textContent = windowMs.toFixed(1) + ' ms';
+
+        metT.textContent = formatTime(T);
+        metTon.textContent = formatTime(ton);
+        metToff.textContent = formatTime(toff);
+        metVprom.textContent = Vprom.toFixed(2) + ' V';
+
+        ctx.clearRect(0, 0, W, H);
+
+        const padL = 65, padR = 30, padT = 40, padB = 55;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        const yZero = padT + plotH;
+        const yMax = padT + 20;
+        const waveH = yZero - yMax;
+
+        // Cuadrícula vertical y horizontal
+        ctx.strokeStyle = '#eaeded';
+        ctx.lineWidth = 1;
+        for (let i = 0; i <= 4; i++) {
+            const y = yMax + (waveH * i) / 4;
+            ctx.beginPath();
+            ctx.moveTo(padL, y);
+            ctx.lineTo(W - padR, y);
+            ctx.stroke();
+        }
+        const numDivX = 6;
+        ctx.fillStyle = '#566573';
+        ctx.font = '11px Segoe UI, sans-serif';
+        ctx.textAlign = 'center';
+        for (let j = 0; j <= numDivX; j++) {
+            const x = padL + (plotW * j) / numDivX;
+            ctx.beginPath();
+            ctx.moveTo(x, yMax);
+            ctx.lineTo(x, yZero);
+            ctx.stroke();
+            const tLabel = ((windowMs * j) / numDivX).toFixed(2) + ' ms';
+            ctx.fillText(tLabel, x, yZero + 18);
+        }
+
+        // Recorte para dibujar la onda dentro del área del osciloscopio
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(padL, padT - 15, plotW, plotH + 20);
+        ctx.clip();
+
+        const cycleW = (T / windowSec) * plotW;
+        const tonW = cycleW * (D / 100);
+        const shiftPx = (phaseOffset * cycleW) % cycleW;
+
+        // Sombreado de t_ON
+        if (D > 0 && D < 100) {
+            ctx.fillStyle = 'rgba(46, 134, 193, 0.13)';
+            for (let xStart = padL - shiftPx - cycleW; xStart < padL + plotW + cycleW; xStart += cycleW) {
+                ctx.fillRect(xStart, yMax, tonW, waveH);
+            }
+        }
+
+        // Trazo de la onda cuadrada
+        ctx.strokeStyle = '#1b4f72';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+
+        if (D === 0) {
+            ctx.moveTo(padL, yZero);
+            ctx.lineTo(padL + plotW, yZero);
+        } else if (D === 100) {
+            ctx.moveTo(padL, yMax);
+            ctx.lineTo(padL + plotW, yMax);
+        } else {
+            let first = true;
+            for (let xStart = padL - shiftPx - cycleW; xStart < padL + plotW + cycleW; xStart += cycleW) {
+                const xFall = xStart + tonW;
+                const xEnd = xStart + cycleW;
+                if (first) {
+                    ctx.moveTo(xStart, yZero);
+                    first = false;
+                }
+                ctx.lineTo(xStart, yMax);
+                ctx.lineTo(xFall, yMax);
+                ctx.lineTo(xFall, yZero);
+                ctx.lineTo(xEnd, yZero);
+            }
+        }
+        ctx.stroke();
+
+        // Etiqueta dinámica de t_ON sobre el primer pulso visible
+        if (D > 10 && D < 95 && tonW > 28) {
+            const firstVisibleStart = padL - shiftPx + (shiftPx > tonW ? cycleW : 0);
+            if (firstVisibleStart >= padL && firstVisibleStart + tonW <= padL + plotW) {
+                ctx.strokeStyle = '#1e8449';
+                ctx.fillStyle = '#1e8449';
+                ctx.lineWidth = 1.4;
+                ctx.textAlign = 'center';
+                ctx.font = 'bold 12px Segoe UI, sans-serif';
+                const yDimTon = yMax - 8;
+                ctx.beginPath();
+                ctx.moveTo(firstVisibleStart, yDimTon);
+                ctx.lineTo(firstVisibleStart + tonW, yDimTon);
+                ctx.stroke();
+                ctx.fillText('tON', firstVisibleStart + tonW / 2, yDimTon - 4);
+            }
+        }
+
+        ctx.restore();
+
+        // Ejes principales
+        ctx.strokeStyle = '#2c3e50';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(padL, padT - 10);
+        ctx.lineTo(padL, yZero);
+        ctx.lineTo(W - padR + 10, yZero);
+        ctx.stroke();
+
+        // Etiquetas del eje Y
+        ctx.fillStyle = '#2c3e50';
+        ctx.font = 'bold 12px Segoe UI, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(Vmax.toFixed(1) + ' V', padL - 10, yMax + 4);
+        ctx.fillText('0 V', padL - 10, yZero + 4);
+
+        // Línea punteada de Voltaje Promedio
+        const yProm = yZero - waveH * (D / 100);
+        ctx.save();
+        ctx.strokeStyle = '#e67e22';
+        ctx.setLineDash([6, 5]);
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(padL, yProm);
+        ctx.lineTo(W - padR, yProm);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = '#d35400';
+        ctx.textAlign = 'left';
+        ctx.fillText(t.vAvgCanvas + Vprom.toFixed(2) + ' V', padL + 8, yProm - 6);
+
+        // Etiqueta eje X
+        ctx.fillStyle = '#2c3e50';
+        ctx.textAlign = 'right';
+        ctx.fillText(t.timeAxis, W - padR, yZero + 40);
+    }
+
+    sliderD.addEventListener('input', () => { if (!isAnimating) draw(); });
+    sliderF.addEventListener('input', () => { if (!isAnimating) draw(); });
+    sliderV.addEventListener('input', () => { if (!isAnimating) draw(); });
+    sliderWin.addEventListener('input', () => { if (!isAnimating) draw(); });
+    window.addEventListener('resize', () => { if (!isAnimating) draw(); });
+
+    requestAnimationFrame(animate);
+</script>
+
+</body>
+</html>
