@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadena Electrónica de Medición Nuclear (Interactiva)</title>
+    <style>
+        :root {
+            --primary: #1b4f72;
+            --accent: #2e86c1;
+            --bg: #f4f6f9;
+            --card: #ffffff;
+            --text: #2c3e50;
+            --border: #d5dbdb;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            max-width: 1320px;
+            width: 100%;
+            background: var(--card);
+            border-radius: 10px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+            padding: 20px 24px;
+            border: 1px solid var(--border);
+        }
+        header {
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 12px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        header h1 { margin: 0 0 4px 0; font-size: 1.35rem; color: var(--primary); }
+        header p { margin: 0; font-size: 0.88rem; color: #566573; }
+        .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .lang-tabs {
+            display: inline-flex;
+            background: #eaecee;
+            border-radius: 6px;
+            padding: 3px;
+            border: 1px solid var(--border);
+        }
+        .lang-btn {
+            background: transparent;
+            border: none;
+            padding: 5px 11px;
+            border-radius: 4px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #566573;
+            cursor: pointer;
+        }
+        .lang-btn.active {
+            background: var(--card);
+            color: var(--primary);
+            box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+        }
+        .btn-action {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 7px 13px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.84rem;
+        }
+        .btn-action:hover { background: var(--accent); }
+        .btn-pulse { background: #1e8449; }
+        .btn-pulse:hover { background: #27ae60; }
+        .btn-reset { background: #7f8c8d; }
+
+        /* Controles superiores */
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 14px;
+            background: #f8f9f9;
+            padding: 12px 16px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            margin-bottom: 18px;
+        }
+        .control-group { display: flex; flex-direction: column; }
+        .control-group label {
+            font-weight: 600;
+            font-size: 0.82rem;
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .control-group label span.val { color: var(--accent); font-weight: bold; }
+        input[type="range"] { width: 100%; cursor: pointer; accent-color: var(--primary); }
+
+        /* Contenedor scrollable horizontal para pantallas pequeñas */
+        .diagram-scroll {
+            width: 100%;
+            overflow-x: auto;
+            padding-bottom: 8px;
+        }
+
+        /* Lienzo exacto de la arquitectura de bloques + osciloscopios */
+        .diagram-board {
+            position: relative;
+            width: 1260px;
+            height: 550px;
+            margin: 0 auto;
+            background: #ffffff;
+            border: 1px solid #e5e8e8;
+            border-radius: 8px;
+        }
+
+        /* SVG de fondo para flechas y conexiones exactas */
+        svg.wires {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Bloques del diagrama (estilo imagen 1) */
+        .block {
+            position: absolute;
+            background: #ffffff;
+            border: 1.8px solid #1c2833;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: #1c2833;
+            z-index: 3;
+            padding: 6px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        }
+        .block.pill {
+            border-radius: 36px;
+        }
+
+        /* Tarjetas de Osciloscopio acopladas a cada etapa */
+        .scope-widget {
+            position: absolute;
+            width: 195px;
+            background: #fdfefe;
+            border: 1.5px solid #aeb6bf;
+            border-radius: 6px;
+            padding: 6px;
+            z-index: 4;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.07);
+        }
+        .scope-title {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.72rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 4px;
+            border-bottom: 1px solid #eaeded;
+            padding-bottom: 2px;
+        }
+        .scope-screen {
+            background: #0b0f14;
+            border-radius: 4px;
+            padding: 4px;
+        }
+        .scope-meta {
+            display: flex;
+            justify-content: space-between;
+            font-family: monospace;
+            font-size: 0.68rem;
+            color: #2ecc71;
+            margin-bottom: 2px;
+        }
+        canvas.sc-canvas {
+            width: 100%;
+            height: 82px;
+            display: block;
+        }
+        .scope-note {
+            font-size: 0.69rem;
+            color: #566573;
+            margin-top: 4px;
+            line-height: 1.25;
+        }
+
+        /* Widget Escalador (Contador digital) */
+        .scaler-widget {
+            position: absolute;
+            width: 175px;
+            background: #fdfefe;
+            border: 1.5px solid #aeb6bf;
+            border-radius: 6px;
+            padding: 6px;
+            z-index: 4;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.07);
+        }
+        .scaler-lcd {
+            background: #11161d;
+            border-radius: 4px;
+            padding: 10px 6px;
+            text-align: center;
+            font-family: 'Courier New', Courier, monospace;
+        }
+        .scaler-lcd .lbl { font-size: 0.65rem; color: #85929e; letter-spacing: 0.8px; }
+        .scaler-lcd .num {
+            font-size: 1.75rem;
+            font-weight: bold;
+            color: #2ecc71;
+            text-shadow: 0 0 8px rgba(46, 204, 113, 0.5);
+            margin: 2px 0;
+        }
+        .scaler-lcd .cps { font-size: 0.72rem; color: #f39c12; }
+
+        .source-label {
+            position: absolute;
+            font-weight: bold;
+            font-size: 0.9rem;
+            color: #1c2833;
+            z-index: 3;
+        }
+
+        footer {
+            margin-top: 12px;
+            font-size: 0.82rem;
+            color: #7f8c8d;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div>
+            <h1 id="txtTitle">Cadena Electrónica de Medición Nuclear (SRC)</h1>
+            <p id="txtSubtitle">Diagrama de bloques interactivo con osciloscopios en tiempo real en cada etapa del procesamiento de pulsos.</p>
+        </div>
+        <div class="header-actions">
+            <div class="lang-tabs">
+                <button id="btnEs" class="lang-btn active" onclick="setLang('es')">Español</button>
+                <button id="btnEn" class="lang-btn" onclick="setLang('en')">English</button>
+            </div>
+            <button id="btnPulse" class="btn-action btn-pulse" onclick="injectPulse(1.0)">⚡ Inyectar Pulso</button>
+            <button id="btnToggle" class="btn-action" onclick="toggleRun()">⏸ Pausar</button>
+            <button id="btnReset" class="btn-action btn-reset" onclick="resetCount()">↺ Reiniciar</button>
+        </div>
+    </header>
+
+    <div class="controls">
+        <div class="control-group">
+            <label><span id="lblRate">Tasa de eventos (Frecuencia):</span> <span id="valRate" class="val">350 Hz</span></label>
+            <input type="range" id="slRate" min="0" max="1500" step="50" value="350">
+        </div>
+        <div class="control-group">
+            <label><span id="lblFall">Caída exponencial (τ<sub>fall</sub>):</span> <span id="valFall" class="val">1.0 ms</span></label>
+            <input type="range" id="slFall" min="0.2" max="2.5" step="0.1" value="1.0">
+        </div>
+        <div class="control-group">
+            <label><span id="lblGain">Ganancia Amplificador:</span> <span id="valGain" class="val">15 ×</span></label>
+            <input type="range" id="slGain" min="5" max="30" step="1" value="15">
+        </div>
+        <div class="control-group">
+            <label><span id="lblThresh">Umbral Discriminador (SCA):</span> <span id="valThresh" class="val">1.20 V</span></label>
+            <input type="range" id="slThresh" min="0.2" max="4.5" step="0.1" value="1.2">
+        </div>
+    </div>
+
+    <div class="diagram-scroll">
+        <div class="diagram-board">
+            <!-- CONEXIONES Y FLECHAS DEL DIAGRAMA ORIGINAL -->
+            <svg class="wires" viewBox="0 0 1260 550">
+                <defs>
+                    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                        <path d="M 0 1 L 10 5 L 0 9 z" fill="#1c2833"/>
+                    </marker>
+                    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+                        <path d="M 0 1 L 10 5 L 0 9 z" fill="#2e86c1"/>
+                    </marker>
+                </defs>
+
+                <!-- Fuente (punto negro y trayectoria curva hacia el detector) -->
+                <circle cx="28" cy="245" r="5" fill="#1c2833"/>
+                <path d="M 95 95 Q 35 110 28 232" fill="none" stroke="#1c2833" stroke-width="1.6" marker-end="url(#arrow)"/>
+                <!-- Pulso viajando de la fuente al detector -->
+                <line x1="36" y1="245" x2="72" y2="245" stroke="#2e86c1" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#arrowBlue)"/>
+
+                <!-- Detector -> Preamplificador -->
+                <line x1="235" y1="245" x2="295" y2="245" stroke="#1c2833" stroke-width="1.8" marker-end="url(#arrow)"/>
+                <!-- HV Bias -> nodo entre Detector y Preamplificador -->
+                <polyline points="235,385 265,385 265,245" fill="none" stroke="#1c2833" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+                <!-- Preamplificador -> Amplificador -->
+                <line x1="455" y1="245" x2="515" y2="245" stroke="#1c2833" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+                <!-- Amplificador -> Analizador Monocanal -->
+                <line x1="675" y1="245" x2="755" y2="245" stroke="#1c2833" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+                <!-- Derivación vertical desde salida del Amplificador (x=715) -->
+                <!-- Hacia Analizador Multicanal (arriba) -->
+                <polyline points="715,245 715,105 755,105" fill="none" stroke="#1c2833" stroke-width="1.8" marker-end="url(#arrow)"/>
+                <!-- Hacia Osciloscopio general (abajo) -->
+                <line x1="715" y1="245" x2="715" y2="352" stroke="#1c2833" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+                <!-- Analizador Monocanal -> Escalador -->
+                <line x1="915" y1="245" x2="965" y2="245" stroke="#1c2833" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+                <!-- Temporizador -> Escalador -->
+                <line x1="1030" y1="355" x2="1030" y2="282" stroke="#1c2833" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+                <!-- Líneas punteadas de sonda hacia cada osciloscopio acoplado -->
+                <line x1="255" y1="245" x2="255" y2="178" stroke="#2e86c1" stroke-width="1.3" stroke-dasharray="3,3"/>
+                <line x1="485" y1="245" x2="485" y2="305" stroke="#2e86c1" stroke-width="1.3" stroke-dasharray="3,3"/>
+                <line x1="695" y1="245" x2="695" y2="178" stroke="#2e86c1" stroke-width="1.3" stroke-dasharray="3,3"/>
+                <line x1="940" y1="245" x2="940" y2="305" stroke="#2e86c1" stroke-width="1.3" stroke-dasharray="3,3"/>
+            </svg>
+
+            <!-- ETIQUETA FUENTE -->
+            <div class="source-label" id="lblSource" style="top: 84px; left: 102px;">Fuente</div>
+
+            <!-- BLOQUES PRINCIPALES (POSICIÓN EXACTA DE LA IMAGEN 1) -->
+            <div class="block" id="blkDet" style="top: 210px; left: 75px; width: 160px; height: 70px;">Detector</div>
+            <div class="block" id="blkHV" style="top: 350px; left: 75px; width: 160px; height: 70px;">Fuente de alimentación de alta tensión</div>
+            <div class="block" id="blkPre" style="top: 210px; left: 295px; width: 160px; height: 70px;">Preamplificador</div>
+            <div class="block" id="blkAmp" style="top: 210px; left: 515px; width: 160px; height: 70px;">Amplificador</div>
+            <div class="block" id="blkMCA" style="top: 70px; left: 755px; width: 160px; height: 70px;">Analizador multicanal</div>
+            <div class="block" id="blkSCA" style="top: 210px; left: 755px; width: 160px; height: 70px;">Analizador monocanal</div>
+            <div class="block pill" id="blkOsc" style="top: 355px; left: 620px; width: 185px; height: 65px;">Osciloscopio</div>
+            <div class="block" id="blkEsc" style="top: 210px; left: 965px; width: 130px; height: 70px;">Escalador</div>
+            <div class="block" id="blkTim" style="top: 355px; left: 965px; width: 130px; height: 65px;">Temporizador</div>
+
+            <!-- ================================================================ -->
+            <!-- OSCILOSCOPIOS ACOPLADOS EN TIEMPO REAL (COMO EN TU DISEÑO)      -->
+            <!-- ================================================================ -->
+
+            <!-- CH1: DETECTOR (ARRIBA DEL DETECTOR) -->
+            <div class="scope-widget" style="top: 16px; left: 145px;">
+                <div class="scope-title"><span id="sc1Title">CH1: Detector (CF)</span><span>tr=200ns</span></div>
+                <div class="scope-screen">
+                    <div class="scope-meta"><span>Vdet</span><span id="max1">12.0 mV</span></div>
+                    <canvas id="sc1" class="sc-canvas"></canvas>
+                </div>
+                <div class="scope-note" id="sc1Note">Subida abrupta (200 ns) y caída exponencial (τ ≈ 1 ms).</div>
+            </div>
+
+            <!-- CH2: PREAMPLIFICADOR (ABAJO DEL PREAMPLIFICADOR) -->
+            <div class="scope-widget" style="top: 305px; left: 315px;">
+                <div class="scope-title"><span id="sc2Title">CH2: Preamplificador</span><span>CSP</span></div>
+                <div class="scope-screen">
+                    <div class="scope-meta"><span>Vpre</span><span id="max2">170 mV</span></div>
+                    <canvas id="sc2" class="sc-canvas"></canvas>
+                </div>
+                <div class="scope-note" id="sc2Note">Integra carga generando pulso positivo (~170 mV) con cola RC.</div>
+            </div>
+
+            <!-- CH3: AMPLIFICADOR (ARRIBA DEL AMPLIFICADOR) -->
+            <div class="scope-widget" style="top: 16px; left: 505px;">
+                <div class="scope-title"><span id="sc3Title">CH3: Amplificador</span><span>Shaper</span></div>
+                <div class="scope-screen">
+                    <div class="scope-meta"><span>Vamp</span><span id="max3">2.55 V</span></div>
+                    <canvas id="sc3" class="sc-canvas"></canvas>
+                </div>
+                <div class="scope-note" id="sc3Note">Pulso semi-gaussiano acortado; línea amarilla = umbral SCA.</div>
+            </div>
+
+            <!-- CH4: ANALIZADOR MONOCANAL (ABAJO DEL ANALIZADOR MONOCANAL) -->
+            <div class="scope-widget" style="top: 305px; left: 815px; width: 142px;">
+                <div class="scope-title"><span id="sc4Title">CH4: SCA</span><span>TTL</span></div>
+                <div class="scope-screen">
+                    <div class="scope-meta"><span>Logic</span><span>3.3 V</span></div>
+                    <canvas id="sc4" class="sc-canvas"></canvas>
+                </div>
+                <div class="scope-note" id="sc4Note">Pulso cuadrado TTL al superar umbral.</div>
+            </div>
+
+            <!-- ETAPA 5: ESCALADOR (A LA DERECHA DEL ESCALADOR) -->
+            <div class="scaler-widget" style="top: 185px; left: 1105px; width: 145px;">
+                <div class="scope-title"><span id="sc5Title">Contador Digital</span><span>SRC</span></div>
+                <div class="scaler-lcd">
+                    <div class="lbl" id="sc5Lbl">CUENTAS TOTALES</div>
+                    <div class="num" id="countVal">000000</div>
+                    <div class="cps" id="cpsVal">350 cps</div>
+                </div>
+                <div class="scope-note" id="sc5Note">Cuenta cada flanco TTL válido.</div>
+            </div>
+
+        </div>
+    </div>
+
+    <footer id="txtFooter">
+        Adaptado de Measurement and Detection of Radiation (Tsoulfanidis & Landsberger, 2015) • Anexo Interactivo SRC
+    </footer>
+</div>
+
+<script>
+    const i18n = {
+        es: {
+            title: 'Cadena Electrónica de Medición Nuclear (SRC)',
+            subtitle: 'Diagrama de bloques interactivo con osciloscopios en tiempo real en cada etapa del procesamiento de pulsos.',
+            pulseBtn: '⚡ Inyectar Pulso',
+            pause: '⏸ Pausar',
+            resume: '▶ Reanudar',
+            reset: '↺ Reiniciar',
+            lblRate: 'Tasa de eventos (Frecuencia):',
+            lblFall: 'Caída exponencial (τ<sub>fall</sub>):',
+            lblGain: 'Ganancia Amplificador:',
+            lblThresh: 'Umbral Discriminador (SCA):',
+            source: 'Fuente',
+            blkDet: 'Detector',
+            blkHV: 'Fuente de alimentación de alta tensión',
+            blkPre: 'Preamplificador',
+            blkAmp: 'Amplificador',
+            blkMCA: 'Analizador multicanal',
+            blkSCA: 'Analizador monocanal',
+            blkOsc: 'Osciloscopio',
+            blkEsc: 'Escalador',
+            blkTim: 'Temporizador',
+            sc1Title: 'CH1: Detector (CF)',
+            sc1Note: 'Subida abrupta (200 ns) y caída exponencial (τ ≈ 1 ms).',
+            sc2Title: 'CH2: Preamplificador',
+            sc2Note: 'Integra carga generando pulso positivo (~170 mV) con cola RC.',
+            sc3Title: 'CH3: Amplificador',
+            sc3Note: 'Pulso semi-gaussiano acortado; línea amarilla = umbral SCA.',
+            sc4Title: 'CH4: SCA',
+            sc4Note: 'Pulso cuadrado TTL al superar umbral.',
+            sc5Title: 'Contador Digital',
+            sc5Lbl: 'CUENTAS TOTALES',
+            sc5Note: 'Cuenta cada flanco TTL válido.',
+            footer: 'Adaptado de Measurement and Detection of Radiation (Tsoulfanidis & Landsberger, 2015) • Anexo Interactivo SRC'
+        },
+        en: {
+            title: 'Nuclear Electronic Measurement Chain (SRC)',
+            subtitle: 'Interactive block diagram with real-time oscilloscopes at each pulse-processing stage.',
+            pulseBtn: '⚡ Inject Pulse',
+            pause: '⏸ Pause',
+            resume: '▶ Resume',
+            reset: '↺ Reset',
+            lblRate: 'Event Rate (Frequency):',
+            lblFall: 'Exponential Decay (τ<sub>fall</sub>):',
+            lblGain: 'Amplifier Gain:',
+            lblThresh: 'Discriminator Threshold (SCA):',
+            source: 'Source',
+            blkDet: 'Detector',
+            blkHV: 'High-Voltage Power Supply',
+            blkPre: 'Preamplifier',
+            blkAmp: 'Amplifier',
+            blkMCA: 'Multichannel Analyzer',
+            blkSCA: 'Single-Channel Analyzer',
+            blkOsc: 'Oscilloscope',
+            blkEsc: 'Scaler',
+            blkTim: 'Timer',
+            sc1Title: 'CH1: Detector (FC)',
+            sc1Note: 'Sharp rise (200 ns) and exponential decay tail (τ ≈ 1 ms).',
+            sc2Title: 'CH2: Preamplifier',
+            sc2Note: 'Integrates charge into a positive pulse (~170 mV) with RC tail.',
+            sc3Title: 'CH3: Amplifier',
+            sc3Note: 'Shaped semi-Gaussian pulse; yellow line = SCA threshold.',
+            sc4Title: 'CH4: SCA',
+            sc4Note: 'Clean TTL square pulse when threshold is exceeded.',
+            sc5Title: 'Digital Counter',
+            sc5Lbl: 'TOTAL COUNTS',
+            sc5Note: 'Counts every valid TTL rising edge.',
+            footer: 'Adapted from Measurement and Detection of Radiation (Tsoulfanidis & Landsberger, 2015) • Interactive SRC Annex'
+        }
+    };
+
+    let lang = 'es';
+    let running = true;
+    let totalCounts = 0;
+    let simTime = 0;
+    let lastFrame = performance.now();
+    let timeSinceLastAuto = 0;
+    let pulses = [];
+
+    const slRate = document.getElementById('slRate');
+    const slFall = document.getElementById('slFall');
+    const slGain = document.getElementById('slGain');
+    const slThresh = document.getElementById('slThresh');
+
+    const canvases = [
+        document.getElementById('sc1'),
+        document.getElementById('sc2'),
+        document.getElementById('sc3'),
+        document.getElementById('sc4')
+    ];
+    const ctxs = canvases.map(c => c.getContext('2d'));
+
+    function setLang(l) {
+        lang = l;
+        const t = i18n[l];
+        document.getElementById('txtTitle').textContent = t.title;
+        document.getElementById('txtSubtitle').textContent = t.subtitle;
+        document.getElementById('btnPulse').textContent = t.pulseBtn;
+        document.getElementById('btnToggle').textContent = running ? t.pause : t.resume;
+        document.getElementById('btnReset').textContent = t.reset;
+        document.getElementById('lblRate').innerHTML = t.lblRate;
+        document.getElementById('lblFall').innerHTML = t.lblFall;
+        document.getElementById('lblGain').innerHTML = t.lblGain;
+        document.getElementById('lblThresh').innerHTML = t.lblThresh;
+
+        document.getElementById('lblSource').textContent = t.source;
+        document.getElementById('blkDet').textContent = t.blkDet;
+        document.getElementById('blkHV').textContent = t.blkHV;
+        document.getElementById('blkPre').textContent = t.blkPre;
+        document.getElementById('blkAmp').textContent = t.blkAmp;
+        document.getElementById('blkMCA').textContent = t.blkMCA;
+        document.getElementById('blkSCA').textContent = t.blkSCA;
+        document.getElementById('blkOsc').textContent = t.blkOsc;
+        document.getElementById('blkEsc').textContent = t.blkEsc;
+        document.getElementById('blkTim').textContent = t.blkTim;
+
+        document.getElementById('sc1Title').textContent = t.sc1Title;
+        document.getElementById('sc1Note').textContent = t.sc1Note;
+        document.getElementById('sc2Title').textContent = t.sc2Title;
+        document.getElementById('sc2Note').textContent = t.sc2Note;
+        document.getElementById('sc3Title').textContent = t.sc3Title;
+        document.getElementById('sc3Note').textContent = t.sc3Note;
+        document.getElementById('sc4Title').textContent = t.sc4Title;
+        document.getElementById('sc4Note').textContent = t.sc4Note;
+        document.getElementById('sc5Title').textContent = t.sc5Title;
+        document.getElementById('sc5Lbl').textContent = t.sc5Lbl;
+        document.getElementById('sc5Note').textContent = t.sc5Note;
+        document.getElementById('txtFooter').textContent = t.footer;
+
+        document.getElementById('btnEs').classList.toggle('active', l === 'es');
+        document.getElementById('btnEn').classList.toggle('active', l === 'en');
+    }
+
+    function toggleRun() {
+        running = !running;
+        document.getElementById('btnToggle').textContent = running ? i18n[lang].pause : i18n[lang].resume;
+        if (running) {
+            lastFrame = performance.now();
+            requestAnimationFrame(loop);
+        }
+    }
+
+    function resetCount() {
+        totalCounts = 0;
+        document.getElementById('countVal').textContent = '000000';
+    }
+
+    function injectPulse(ampFactor = 1.0) {
+        pulses.push({ t0: simTime, amp: ampFactor, counted: false });
+    }
+
+    function evalStage(stage, dt, tauFall, gain, ampFactor) {
+        if (dt < 0) return 0;
+        const trVisual = 0.035; // Representación visible de los 200 ns de subida
+
+        if (stage === 1) {
+            const vPeak = 12.0 * ampFactor; // mV
+            if (dt < trVisual) return vPeak * (dt / trVisual);
+            return vPeak * Math.exp(-(dt - trVisual) / tauFall);
+        }
+        if (stage === 2) {
+            const vPeak = 170.0 * ampFactor; // mV
+            const trPre = 0.05;
+            if (dt < trPre) return vPeak * (dt / trPre);
+            return vPeak * Math.exp(-(dt - trPre) / (tauFall * 1.15));
+        }
+        if (stage === 3) {
+            const vPrePeak = 0.170 * ampFactor; // V
+            const vAmpPeak = vPrePeak * gain;
+            const tauShape = 0.16;
+            const norm = (dt / tauShape) * Math.exp(1 - dt / tauShape);
+            return vAmpPeak * norm;
+        }
+        return 0;
+    }
+
+    function drawScope(idx, samples, yMaxScale, threshLine = null) {
+        const canvas = canvases[idx];
+        const ctx = ctxs[idx];
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        ctx.scale(dpr, dpr);
+
+        const W = rect.width;
+        const H = rect.height;
+
+        ctx.fillStyle = '#0b0f14';
+        ctx.fillRect(0, 0, W, H);
+
+        // Cuadrícula de osciloscopio
+        ctx.strokeStyle = '#1c2833';
+        ctx.lineWidth = 1;
+        for (let i = 1; i < 4; i++) {
+            const y = (H * i) / 4;
+            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+        }
+        for (let j = 1; j < 6; j++) {
+            const x = (W * j) / 6;
+            ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+        }
+
+        const yBase = H - 8;
+        const plotH = H - 16;
+
+        // Línea de umbral amarillo en CH3
+        if (threshLine !== null) {
+            const yTh = yBase - (threshLine / yMaxScale) * plotH;
+            if (yTh >= 3 && yTh <= yBase) {
+                ctx.save();
+                ctx.strokeStyle = '#f1c40f';
+                ctx.setLineDash([4, 3]);
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(0, yTh);
+                ctx.lineTo(W, yTh);
+                ctx.stroke();
+                ctx.restore();
+            }
+        }
+
+        // Trazo verde fósforo
+        ctx.strokeStyle = '#2ecc71';
+        ctx.lineWidth = 1.7;
+        ctx.shadowColor = 'rgba(46, 204, 113, 0.45)';
+        ctx.shadowBlur = 3;
+        ctx.beginPath();
+
+        for (let i = 0; i < samples.length; i++) {
+            const x = (i / (samples.length - 1)) * W;
+            const val = Math.min(samples[i], yMaxScale);
+            const y = yBase - (val / yMaxScale) * plotH;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+    }
+
+    function loop(now) {
+        if (!running) return;
+        const realDt = Math.min((now - lastFrame) / 1000, 0.05);
+        lastFrame = now;
+
+        const rate = parseFloat(slRate.value);
+        const tauFall = parseFloat(slFall.value);
+        const gain = parseFloat(slGain.value);
+        const thresh = parseFloat(slThresh.value);
+
+        document.getElementById('valRate').textContent = `${rate} Hz`;
+        document.getElementById('valFall').textContent = `${tauFall.toFixed(1)} ms`;
+        document.getElementById('valGain').textContent = `${gain} ×`;
+        document.getElementById('valThresh').textContent = `${thresh.toFixed(2)} V`;
+
+        const simStepMs = realDt * 4.5;
+        simTime += simStepMs;
+
+        if (rate > 0) {
+            const visualIntervalMs = 600 / rate;
+            timeSinceLastAuto += simStepMs;
+            if (timeSinceLastAuto >= visualIntervalMs) {
+                timeSinceLastAuto = 0;
+                const randomAmp = 0.88 + Math.random() * 0.24;
+                injectPulse(randomAmp);
+            }
+        }
+
+        const vPeakAmp = 0.170 * gain;
+        pulses.forEach(p => {
+            if (!p.counted && (simTime - p.t0) >= 0.12) {
+                p.counted = true;
+                if (vPeakAmp * p.amp >= thresh) {
+                    totalCounts++;
+                    document.getElementById('countVal').textContent = String(totalCounts).padStart(6, '0');
+                }
+            }
+        });
+
+        const effectiveCps = (vPeakAmp >= thresh) ? rate : 0;
+        document.getElementById('cpsVal').textContent = `${effectiveCps} cps`;
+        document.getElementById('max3').textContent = `${vPeakAmp.toFixed(2)} V`;
+
+        const windowMs = 6.0;
+        const numPts = 220;
+        pulses = pulses.filter(p => (simTime - p.t0) < windowMs + tauFall * 6);
+
+        const s1 = new Array(numPts).fill(0);
+        const s2 = new Array(numPts).fill(0);
+        const s3 = new Array(numPts).fill(0);
+        const s4 = new Array(numPts).fill(0);
+
+        for (let i = 0; i < numPts; i++) {
+            const tSample = simTime - windowMs + (i / (numPts - 1)) * windowMs;
+            let v1 = 0, v2 = 0, v3 = 0;
+
+            for (let k = 0; k < pulses.length; k++) {
+                const dt = tSample - pulses[k].t0;
+                if (dt >= 0) {
+                    v1 += evalStage(1, dt, tauFall, gain, pulses[k].amp);
+                    v2 += evalStage(2, dt, tauFall, gain, pulses[k].amp);
+                    v3 += evalStage(3, dt, tauFall, gain, pulses[k].amp);
+                }
+            }
+            s1[i] = v1;
+            s2[i] = v2;
+            s3[i] = v3;
+            s4[i] = v3 >= thresh ? 3.3 : 0.0;
+        }
+
+        drawScope(0, s1, 18.0);
+        drawScope(1, s2, 250.0);
+        drawScope(2, s3, 5.5, thresh);
+        drawScope(3, s4, 4.0);
+
+        requestAnimationFrame(loop);
+    }
+
+    injectPulse(1.0);
+    requestAnimationFrame(loop);
+</script>
+
+</body>
+</html>
