@@ -150,18 +150,18 @@
     <div class="grid">
         <div class="sim-card">
             <div>
-                <h3 id="c1Title">1. Ciclo de Trabajo (PWM)</h3>
-                <p id="c1Desc">Análisis temporal de trenes de pulsos rectangulares, ancho de pulso (t<sub>ON</sub>), periodo (T) y voltaje promedio.</p>
+                <h3 id="c1Title">1. Cadena de Medición Nuclear</h3>
+                <p id="c1Desc">Evolución del pulso en tiempo real desde el detector (tr = 200 ns, tf ≈ 1 ms) hasta el conteo en el escalador.</p>
             </div>
-            <a href="./PWM_Ciclo_de_Trabajo/" class="btn-open" id="c1Btn">Abrir Simulación →</a>
+            <a href="./Cadena_Tipo_Pulso/" class="btn-open" id="c1Btn">Abrir Simulación →</a>
         </div>
 
         <div class="sim-card">
             <div>
-                <h3 id="c2Title">2. Cadena de Medición Nuclear</h3>
-                <p id="c2Desc">Evolución del pulso en tiempo real desde el detector (tr = 200 ns, tf ≈ 1 ms) hasta el conteo en el escalador.</p>
+                <h3 id="c2Title">2. Ciclo de Trabajo (PWM)</h3>
+                <p id="c2Desc">Análisis temporal de trenes de pulsos rectangulares, ancho de pulso (t<sub>ON</sub>), periodo (T) y voltaje promedio.</p>
             </div>
-            <a href="./Cadena_Tipo_Pulso/" class="btn-open" id="c2Btn">Abrir Simulación →</a>
+            <a href="./PWM_Ciclo_de_Trabajo/" class="btn-open" id="c2Btn">Abrir Simulación →</a>
         </div>
 
         <div class="sim-card">
@@ -183,11 +183,11 @@
         es: {
             title: 'Simulaciones del Sistema de Ajuste y Calibración SRC',
             subtitle: 'Anexo digital interactivo: modelado de señales, pulsos y etapas electrónicas para el Canal de Rango de Fuente (TRIGA Mark III).',
-            c1Title: '1. Ciclo de Trabajo (PWM)',
-            c1Desc: 'Análisis temporal de trenes de pulsos rectangulares, ancho de pulso (t<sub>ON</sub>), periodo (T) y voltaje promedio.',
+            c1Title: '1. Cadena de Medición Nuclear',
+            c1Desc: 'Evolución del pulso en tiempo real desde el detector (tr = 200 ns, tf ≈ 1 ms) hasta el conteo en el escalador.',
             c1Btn: 'Abrir Simulación →',
-            c2Title: '2. Cadena de Medición Nuclear',
-            c2Desc: 'Evolución del pulso en tiempo real desde el detector (tr = 200 ns, tf ≈ 1 ms) hasta el conteo en el escalador.',
+            c2Title: '2. Ciclo de Trabajo (PWM)',
+            c2Desc: 'Análisis temporal de trenes de pulsos rectangulares, ancho de pulso (t<sub>ON</sub>), periodo (T) y voltaje promedio.',
             c2Btn: 'Abrir Simulación →',
             c3Title: '3. Selección de Frecuencias (MUX)',
             c3Desc: 'Conmutación de rangos de frecuencia (10 Hz – 100 kHz) mediante multiplexor analógico 74HC4051.',
@@ -197,11 +197,11 @@
         en: {
             title: 'SRC Adjustment & Calibration System Simulations',
             subtitle: 'Interactive digital annex: signal modeling, pulse generation, and electronic stages for the Source Range Channel (TRIGA Mark III).',
-            c1Title: '1. Duty Cycle (PWM)',
-            c1Desc: 'Time-domain analysis of rectangular pulse trains, pulse width (t<sub>ON</sub>), period (T), and average voltage.',
+            c1Title: '1. Nuclear Measurement Chain',
+            c1Desc: 'Real-time pulse evolution from detector (tr = 200 ns, tf ≈ 1 ms) to digital scaler counting.',
             c1Btn: 'Open Simulation →',
-            c2Title: '2. Nuclear Measurement Chain',
-            c2Desc: 'Real-time pulse evolution from detector (tr = 200 ns, tf ≈ 1 ms) to digital scaler counting.',
+            c2Title: '2. Duty Cycle (PWM)',
+            c2Desc: 'Time-domain analysis of rectangular pulse trains, pulse width (t<sub>ON</sub>), period (T), and average voltage.',
             c2Btn: 'Open Simulation →',
             c3Title: '3. Frequency Switching (MUX)',
             c3Desc: 'Frequency range switching (10 Hz – 100 kHz) via 74HC4051 analog multiplexer.',
@@ -218,7 +218,7 @@
         document.getElementById('c1Desc').innerHTML = t.c1Desc;
         document.getElementById('c1Btn').textContent = t.c1Btn;
         document.getElementById('c2Title').textContent = t.c2Title;
-        document.getElementById('c2Desc').textContent = t.c2Desc;
+        document.getElementById('c2Desc').innerHTML = t.c2Desc;
         document.getElementById('c2Btn').textContent = t.c2Btn;
         document.getElementById('c3Title').textContent = t.c3Title;
         document.getElementById('c3Desc').textContent = t.c3Desc;
